@@ -1,0 +1,38 @@
+USE CASES
+=========
+
+Actors: Student, Course Rep (rep), Admin (same rights as rep)
+
+Student
+-------
+1. Register an account            -> role 'student' by default
+2. Log in / log out
+3. View the weekly timetable      -> grouped Monday..Sunday, filter by course
+4. Follow a course                -> gets emails when it changes
+5. Unfollow a course              -> stops the emails
+6. Read announcements             -> newest first, filter by course
+
+Course Rep
+----------
+7. Register as rep                -> enter the REP_INVITE_CODE at registration
+8. Add a course                   -> code, title, level
+9. Add a timetable entry          -> creates 'New class added' announcement
+                                     and emails followers
+10. Edit a timetable entry        -> creates 'Timetable change' announcement
+                                     with Before/Now lines, emails followers
+11. Delete a timetable entry      -> creates 'Class removed' announcement,
+                                     emails followers
+12. Post a general announcement   -> type 'general', emails followers
+13. Delete an announcement        -> no email is sent
+
+Admin
+-----
+14. Same rights as rep. The 'admin' role is assigned manually in the database.
+    There is no admin screen.
+
+System
+------
+15. Email followers of a course only (not everyone), in BCC batches of 50,
+    with the sender address as the 'to' field.
+16. Keep the rep's action successful even if email is disabled or fails
+    (errors are only logged on the server).

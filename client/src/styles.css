@@ -1,0 +1,364 @@
+/* One plain stylesheet, mobile first. Colours come from the design tokens. */
+
+:root {
+  --brand: #14365d;
+  --accent: #2f6fbd;
+  --warning: #e67e22;
+  --background: #f3f5f9;
+  --card: #ffffff;
+  --text: #1c2333;
+  /* Extra functional colours for the feedback boxes (not brand tokens). */
+  --danger-bg: #fbeae9;
+  --danger-border: #e4b6b1;
+  --danger-text: #8c1d18;
+  --success-bg: #e9f5ec;
+  --success-border: #b5dcc0;
+  --success-text: #1d5e2c;
+  --line: #d7dce6;
+  --muted: #5b6472;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.container {
+  max-width: 760px;
+  margin: 0 auto;
+  padding-left: 16px;
+  padding-right: 16px;
+}
+
+main.container {
+  padding-top: 16px;
+  padding-bottom: 40px;
+}
+
+h1 { font-size: 24px; margin: 8px 0; }
+h2 { font-size: 19px; margin: 0 0 8px; }
+h3 { font-size: 16px; }
+
+/* ---------- Navbar ---------- */
+.navbar {
+  background: var(--brand);
+}
+.navbar-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.brand {
+  color: #ffffff;
+  font-weight: 700;
+  text-decoration: none;
+  font-size: 18px;
+  margin-right: 8px;
+}
+.nav-link {
+  color: #dbe6f5;
+  text-decoration: none;
+  padding: 6px 10px;
+  border-radius: 6px;
+}
+.nav-link:hover {
+  color: #ffffff;
+}
+.nav-link.active {
+  background: var(--accent);
+  color: #ffffff;
+}
+.nav-user {
+  color: #dbe6f5;
+  margin-left: auto;
+  font-size: 14px;
+}
+
+/* ---------- Cards ---------- */
+.card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 16px;
+  margin: 16px 0;
+}
+
+/* ---------- Forms ---------- */
+form {
+  display: grid;
+  gap: 12px;
+}
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 14px;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  margin-top: 4px;
+  padding: 10px 12px;
+  font-size: 16px;
+  font-family: inherit;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+  color: var(--text);
+}
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--muted);
+  font-weight: 400;
+}
+.hint-inline {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-block;
+  min-height: 44px;
+  padding: 10px 16px;
+  font-size: 15px;
+  font-family: inherit;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: var(--text);
+  cursor: pointer;
+  text-align: center;
+}
+.btn:hover {
+  background: #eef2f8;
+}
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+.btn-primary:hover {
+  background: #285f9f;
+}
+.btn-danger {
+  border-color: var(--danger-text);
+  color: var(--danger-text);
+}
+.btn-small {
+  min-height: 36px;
+  padding: 6px 12px;
+  font-size: 14px;
+}
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.button-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.link-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--accent);
+  font: inherit;
+  cursor: pointer;
+  text-decoration: underline;
+}
+
+/* ---------- Feedback boxes ---------- */
+.alert {
+  padding: 10px 12px;
+  border-radius: 8px;
+  margin: 12px 0;
+  border: 1px solid;
+}
+.alert-error {
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
+  color: var(--danger-text);
+}
+.alert-success {
+  background: var(--success-bg);
+  border-color: var(--success-border);
+  color: var(--success-text);
+}
+.loading {
+  color: var(--muted);
+  font-style: italic;
+}
+.empty-state {
+  color: var(--muted);
+  font-style: italic;
+}
+
+/* ---------- Course follow list ---------- */
+.course-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.course-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.course-list li:last-child {
+  border-bottom: none;
+}
+.course-code {
+  font-weight: 700;
+  color: var(--brand);
+}
+.course-title {
+  flex: 1 1 200px;
+}
+.course-level {
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* ---------- Timetable ---------- */
+.day-group {
+  margin: 18px 0 8px;
+}
+.day-group h3 {
+  color: var(--brand);
+  border-bottom: 2px solid var(--brand);
+  padding-bottom: 4px;
+  margin: 0 0 8px;
+}
+.entry {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+.entry-time {
+  font-weight: 700;
+}
+.entry-course {
+  color: var(--brand);
+  font-weight: 600;
+}
+.entry-detail {
+  color: var(--muted);
+  font-size: 14px;
+}
+
+/* ---------- Announcements ---------- */
+.announcement {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--accent);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+.announcement.is-change {
+  border-left-color: var(--warning);
+}
+.announcement-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  border-radius: 999px;
+  padding: 2px 10px;
+}
+.badge-change {
+  background: var(--warning);
+}
+.badge-notice {
+  background: var(--accent);
+}
+.announcement h3 {
+  margin: 2px 0;
+}
+.announcement-meta {
+  color: var(--muted);
+  font-size: 13px;
+}
+.announcement-message {
+  margin: 6px 0 0;
+  white-space: pre-line; /* keep the Before/Now line breaks */
+}
+
+/* ---------- Tables (dashboard) ---------- */
+.table-wrap {
+  overflow-x: auto;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 8px 6px;
+  text-align: left;
+  vertical-align: top;
+}
+th {
+  color: var(--brand);
+}
+
+/* ---------- Login card ---------- */
+.auth-card {
+  max-width: 420px;
+  margin: 32px auto;
+}
+.switch-mode {
+  text-align: center;
+}
+
+/* ---------- Wider screens: short fields side by side ---------- */
+@media (min-width: 600px) {
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .form-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+}
+
+/* Visible focus outline for keyboard users. */
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}

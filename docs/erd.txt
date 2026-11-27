@@ -1,0 +1,51 @@
+ERD (SQLite tables)
+===================
+
+users                            courses
+------------------------         ------------------------
+id            INTEGER PK         id       INTEGER PK
+full_name     TEXT NOT NULL      code     TEXT NOT NULL UNIQUE
+email         TEXT NOT NULL U    title    TEXT NOT NULL
+password_hash TEXT NOT NULL      level    TEXT
+role          TEXT (student|     created_at TEXT
+              rep|admin)
+created_at    TEXT
+
+enrollments (M-N users <-> courses)   timetable_entries
+-----------------------------         ----------------------------
+id        INTEGER PK                  id          INTEGER PK
+user_id   FK -> users(id)             course_id   FK -> courses(id)
+          ON DELETE CASCADE                       ON DELETE CASCADE
+course_id FK -> courses(id)           day_of_week TEXT (Mon..Sun)
+          ON DELETE CASCADE           start_time  TEXT 'HH:MM'
+created_at TEXT                       end_time    TEXT 'HH:MM'
+UNIQUE (user_id, course_id)           venue       TEXT NOT NULL
+                                      lecturer    TEXT
+                                      created_by  FK -> users(id) SET NULL
+                                      created_at  TEXT
+                                      updated_at  TEXT
+
+announcements
+-----------------------------
+id                 INTEGER PK
+course_id          FK -> courses(id) ON DELETE CASCADE
+timetable_entry_id FK -> timetable_entries(id) ON DELETE SET NULL
+title              TEXT NOT NULL
+message            TEXT NOT NULL
+type               TEXT ('general'|'change')
+created_by         FK -> users(id) ON DELETE SET NULL
+created_at         TEXT
+
+
+Relationships
+-------------
+courses 1-N timetable_entries
+courses 1-N announcements
+users M-N courses through enrollments
+
+Notes
+-----
+- created_at/updated_at are UTC ISO text: YYYY-MM-DDTHH:MM:SSZ.
+- Deleting a timetable entry keeps its announcements (timetable_entry_id
+  becomes NULL).
+- Deleting a course cascades to its entries, announcements and enrollments.

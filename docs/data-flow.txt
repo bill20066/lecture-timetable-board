@@ -1,0 +1,47 @@
+DATA FLOWS
+==========
+
+Flow 1: Rep edits a class venue (the main flow of the system)
+------------------------------------------------------------
+Rep's browser            Express                      SQLite            Gmail
+--------------           -------                      ------            -----
+PUT /api/timetable/12
+  Authorization: Bearer ...
+                         requireAuth -> verify JWT
+                         requireRole -> rep/admin?
+                         validate fields
+                         UPDATE timetable_entries --> entry updated
+                         notifyCourse():
+                           INSERT announcements -----> announcement saved
+                           SELECT followers          -> emails collected
+                             (enrollments JOIN users)
+                           emailFollowers(...) fired IN BACKGROUND (no await)
+200 {"entry": ...} ----> rep sees success at once
+                         background: BCC batch of 50 -----------------> inboxes
+                         any email error -> logged only, request already done
+
+
+Flow 2: Student follows a course
+--------------------------------
+POST /api/courses/3/follow
+  -> requireAuth
+  -> INSERT OR IGNORE INTO enrollments (idempotent: following twice does nothing)
+  -> 200 {"message": "You are now following this course.", "followed": true}
+
+
+Flow 3: Student logs in
+-----------------------
+POST /api/auth/login {email, password}
+  -> lookup user by email (lowercased)
+  -> bcrypt.compareSync(password, password_hash)
+  -> same 401 'Wrong email or password.' for unknown email OR wrong password
+  -> 200 {token, user}  (JWT payload {id, role, email})
+
+
+Flow 4: Expired/invalid token in the browser
+--------------------------------------------
+Any API call returns 401
+  -> api.js clears localStorage 'token' and 'user'
+  -> fires window event 'auth-expired'
+  -> AuthContext listens and logs the user out
+  -> ProtectedRoute redirects to /login

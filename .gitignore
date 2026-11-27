@@ -1,0 +1,15 @@
+# Dependencies
+node_modules/
+
+# Secrets - never commit real values
+.env
+
+# Local SQLite database
+server/data/*.db
+server/data/*.db-journal
+
+# Built frontend (rebuild with npm run build)
+client/dist/
+
+# Logs
+npm-debug.log*

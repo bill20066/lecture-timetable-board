@@ -1,0 +1,51 @@
+ARCHITECTURE
+============
+
+Browser (React app)  --fetch JSON + Bearer token-->  Express API (/api/*)
+Express --SQL--> SQLite file (server/data/timetable.db)
+Express --SMTP--> Gmail --> students' inboxes
+
+
+Development mode
+----------------
+Vite dev server (port 5173) proxies /api -> http://localhost:5000, so the
+browser sees one address and there are no CORS problems.
+
+  Browser --> http://localhost:5173  (React app, Vite dev server)
+                        |
+                        | /api/* (proxied)
+                        v
+              http://localhost:5000  (Express + SQLite)
+
+
+Production mode (one service)
+-----------------------------
+After "npm run build" in client/, Express serves client/dist as static files
+and returns index.html for any non-/api GET path (plain middleware), so React
+Router deep links work. The whole app runs from ONE address.
+
+  Browser --> http://localhost:5000
+                |  \
+                |   \  non-/api GET (e.g. /announcements) -> client/dist/index.html
+                |    \  static assets -> client/dist/assets/*
+                v
+             Express API (/api/*) --> SQLite --> (background) Gmail SMTP
+
+
+Server layers
+-------------
+src/server.js                   entry point: dotenv, JWT_SECRET check, listen
+src/app.js                      middleware, /api routes, serves client/dist
+src/routes/auth.js              /api/auth (register, login, me)
+src/routes/courses.js           /api/courses (+ follow/unfollow)
+src/routes/timetable.js         /api/timetable (create/edit/delete notify followers)
+src/routes/announcements.js     /api/announcements
+src/services/mailer.js          nodemailer transport (only active when EMAIL_ENABLED=true)
+src/services/notify.js          saves announcement + emails followers in background
+src/config/db.js                SQLite connection, tables created at startup
+src/middleware/auth.js          requireAuth (JWT), requireRole (rep/admin)
+src/middleware/errorHandler.js  asyncHandler, notFound, errorHandler
+src/utils/validate.js           small validation helpers
+
+Route files contain both the URL definitions and the logic (no separate
+controllers) to keep the project easy to read and explain.
