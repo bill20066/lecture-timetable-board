@@ -353,6 +353,14 @@ listed here (per the project rules):
    lines still describe exactly what changed.
 10. **Test data was cleaned up after verification** — the shipped database
     contains only the seed data (2 users, 3 courses, 3 entries).
+11. **Git repo initialised locally with an initial commit** and a clean zip
+    (`lecture-timetable-board.zip`) produced for easy upload. Supabase was
+    NOT integrated: the spec fixes SQLite as the database and Supabase cannot
+    host an Express app — see `docs/github-and-supabase-guide.md` for how it
+    could be added later if a supervisor requires it.
+12. **Git identity placeholder** — the local repo's commit was authored as
+    "Your Name <you@example.com>"; run `git config user.name/user.email` and
+    `git commit --amend --reset-author` before pushing (guide, Part 1).
 
 ## 15. What the agent verified vs. what you must do
 
