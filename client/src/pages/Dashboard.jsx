@@ -12,10 +12,10 @@ import {
   addEvent,
   repCodes as fetchRepCodes,
   createRepCode,
-  deleteRepCode,
-  departments as fetchDepartments
+  deleteRepCode
 } from '../services/api';
 import { Loading, ErrorMessage, Success } from '../components/Feedback';
+import DepartmentsInput from '../components/DepartmentsInput';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const EVENT_TYPES = ['test', 'assignment', 'exam', 'other'];
@@ -38,7 +38,6 @@ export default function Dashboard() {
   const [announcementForm, setAnnouncementForm] = useState(EMPTY_ANNOUNCEMENT);
   const [courseForm, setCourseForm] = useState(EMPTY_COURSE);
   const [eventForm, setEventForm] = useState(EMPTY_EVENT);
-  const [facultyGroups, setFacultyGroups] = useState([]);
   const [codes, setCodes] = useState([]);
   const [codeLabel, setCodeLabel] = useState('');
   const [newCode, setNewCode] = useState(''); // last generated code, shown once
@@ -60,7 +59,6 @@ export default function Dashboard() {
   useEffect(() => {
     loadData();
     loadCodes();
-    fetchDepartments().then((d) => setFacultyGroups(d.faculties)).catch(() => {});
   }, []);
 
   function loadCodes() {
@@ -508,22 +506,12 @@ export default function Dashboard() {
                   required
                 />
               </label>
-              <label htmlFor="course-department">Department (optional)
-                <select
-                  id="course-department"
-                  value={courseForm.department}
-                  onChange={(e) => setCourseForm({ ...courseForm, department: e.target.value })}
-                >
-                  <option value="">— No department (standalone course) —</option>
-                  {facultyGroups.map((group) => (
-                    <optgroup key={group.faculty} label={group.faculty + ' Faculty'}>
-                      {group.departments.map((dept) => (
-                        <option key={dept} value={dept}>{dept}</option>
-                      ))}
-                    </optgroup>
-                  ))}
-                </select>
-              </label>
+              <DepartmentsInput
+                id="course-department"
+                value={courseForm.department}
+                onChange={(department) => setCourseForm({ ...courseForm, department })}
+                placeholder="Optional — start typing to attach to a department"
+              />
               <p className="hint">
                 Tip: set the department AND level to add the course to the catalog —
                 new students registering for that department and level will follow it automatically.

@@ -1,9 +1,10 @@
 // One card that toggles between Log in and Create account.
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
-import { login, register, departments as fetchDepartments } from '../services/api';
+import { login, register } from '../services/api';
 import { ErrorMessage } from '../components/Feedback';
+import DepartmentsInput from '../components/DepartmentsInput';
 
 export default function Login() {
   const { user, login: saveAuth } = useAuth();
@@ -17,23 +18,19 @@ export default function Login() {
   const [level, setLevel] = useState('');
   const [gender, setGender] = useState('');
   const [repCode, setRepCode] = useState('');
-  const [facultyGroups, setFacultyGroups] = useState([]); // UNN faculty/department list
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
   // Already logged in? Go straight to the timetable.
   if (user) return <Navigate to="/" replace />;
 
-  // Load the official UNN department list for the signup dropdown.
-  useEffect(() => {
-    fetchDepartments()
-      .then((d) => setFacultyGroups(d.faculties))
-      .catch(() => setFacultyGroups([])); // dropdown falls back to empty if unreachable
-  }, []);
-
   async function handleSubmit(event) {
     event.preventDefault();
     setError('');
+    if (mode === 'register' && !department) {
+      setError('Choose your department from the list.');
+      return;
+    }
     setBusy(true);
     try {
       let data;
@@ -103,23 +100,12 @@ export default function Login() {
         {mode === 'register' && (
           <>
             <p className="hint">Password must be at least 8 characters.</p>
-            <label htmlFor="department">Department
-              <select
-                id="department"
-                value={department}
-                onChange={(e) => setDepartment(e.target.value)}
-                required
-              >
-                <option value="" disabled>Choose your department</option>
-                {facultyGroups.map((group) => (
-                  <optgroup key={group.faculty} label={group.faculty + ' Faculty'}>
-                    {group.departments.map((dept) => (
-                      <option key={dept} value={dept}>{dept}</option>
-                    ))}
-                  </optgroup>
-                ))}
-              </select>
-            </label>
+            <DepartmentsInput
+              id="department"
+              value={department}
+              onChange={setDepartment}
+              placeholder="Start typing, e.g. Computer Science..."
+            />
             <div className="form-row">
               <label htmlFor="level">Level
                 <select

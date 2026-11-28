@@ -26,45 +26,117 @@ const courses = [
 const insertCourse = db.prepare('INSERT OR IGNORE INTO courses (code, title, level) VALUES (?, ?, ?)');
 for (const [code, title, level] of courses) insertCourse.run(code, title, level);
 
-// 2b. Course catalog: official UNN BSc Computer Science core courses.
-// Source: physicalscs.unn.edu.ng "Computer Science Department - Course
-// Modules" (review before a real deployment; courses can change by session).
-// New students who register with department "Computer Science" and a level
-// below automatically follow ALL these courses of that level.
-// General studies (GSP) and elective ancillary courses are intentionally
-// left out - paste more lists from the portal to extend the catalog.
-const CS = 'Computer Science';
-const unnCsCatalog = [
-  // 100 level
-  ['COS101', 'Introduction to Computer Science', '100'],
-  ['COS102', 'Introduction to Computer System', '100'],
-  ['COS104', 'Computing Practice', '100'],
-  // 200 level
-  ['COS201', 'Computer Programming I', '200'],
-  ['COS202', 'Computer Programming II', '200'],
-  ['COS222', 'File Processing', '200'],
-  ['COS251', 'Machine and Assembly Language', '200'],
-  // 300 level
-  ['COS301', 'Introduction to Digital Design', '300'],
-  ['COS303', 'Introduction to Micro Computer Systems', '300'],
-  ['COS311', 'Numerical Methods I', '300'],
-  ['COS331', 'Compiler Construction', '300'],
-  ['COS333', 'Operating Systems I', '300'],
-  ['COS341', 'Computer Architecture', '300'],
-  ['COS352', 'Data Structures', '300'],
-  ['COS372', 'Laboratory for Digital Design', '300'],
-  ['COS374', 'Student Industrial Work Experience', '300'],
-  // 400 level
-  ['COS451', 'Algorithms', '400'],
-  ['COS461', 'Organisation of Programming Languages', '400'],
-  ['COS452', 'Computer Centre Management', '400'],
-  ['COS462', 'Structured Programming', '400'],
-  ['COS471', 'Project', '400']
-];
+// 2b. Course catalog: official UNN department course lists.
+// Each entry auto-enrolls new students who register with that department
+// and level. Major courses only (electives/ancillaries/GSP left out).
+// Sources (review before a real deployment; lists can change by session):
+//   - Computer Science: physicalscs.unn.edu.ng "...course-modules/" page
+//   - Mathematics:      physicalscs.unn.edu.ng "mathematics-course-module/"
+//   - Physics and Astronomy: physicalscs.unn.edu.ng "...course-modules/" page
+//   - Statistics, Geology, Pure & Industrial Chemistry: no public list on
+//     the faculty site yet ("Coming Soon") - add from the portal when available.
+const CATALOG = {
+  'Computer Science': [
+    ['COS101', 'Introduction to Computer Science', '100'],
+    ['COS102', 'Introduction to Computer System', '100'],
+    ['COS104', 'Computing Practice', '100'],
+    ['COS201', 'Computer Programming I', '200'],
+    ['COS202', 'Computer Programming II', '200'],
+    ['COS222', 'File Processing', '200'],
+    ['COS251', 'Machine and Assembly Language', '200'],
+    ['COS301', 'Introduction to Digital Design', '300'],
+    ['COS303', 'Introduction to Micro Computer Systems', '300'],
+    ['COS311', 'Numerical Methods I', '300'],
+    ['COS331', 'Compiler Construction', '300'],
+    ['COS333', 'Operating Systems I', '300'],
+    ['COS341', 'Computer Architecture', '300'],
+    ['COS352', 'Data Structures', '300'],
+    ['COS372', 'Laboratory for Digital Design', '300'],
+    ['COS374', 'Student Industrial Work Experience', '300'],
+    ['COS451', 'Algorithms', '400'],
+    ['COS461', 'Organisation of Programming Languages', '400'],
+    ['COS452', 'Computer Centre Management', '400'],
+    ['COS462', 'Structured Programming', '400'],
+    ['COS471', 'Project', '400']
+  ],
+  'Mathematics': [
+    ['MTH111', 'Elementary Mathematics I', '100'],
+    ['MTH121', 'Elementary Mathematics II', '100'],
+    ['MTH122', 'Elementary Mathematics III', '100'],
+    ['MTH132', 'Elementary Mechanics I', '100'],
+    ['MTH211', 'Set, Logic and Algebra', '200'],
+    ['MTH215', 'Linear Algebra I', '200'],
+    ['MTH218', 'Three-Dimensional Analytic Geometry', '200'],
+    ['MTH216', 'Linear Algebra II', '200'],
+    ['MTH221', 'Real Analysis I', '200'],
+    ['MTH222', 'Elementary Differential Equations I', '200'],
+    ['MTH224', 'Introduction to Numerical Analysis', '200'],
+    ['MTH231', 'Elementary Mechanics II', '200'],
+    ['MTH242', 'Mathematical Methods I', '200'],
+    ['MTH311', 'Abstract Algebra I', '300'],
+    ['MTH321', 'Metric Space Topology', '300'],
+    ['MTH323', 'Complex Analysis I', '300'],
+    ['MTH327', 'Elementary Differential Equation II', '300'],
+    ['MTH331', 'Introduction to Mathematical Modelling', '300'],
+    ['MTH312', 'Abstract Algebra II', '300'],
+    ['MTH324', 'Vector and Tensor Analysis', '300'],
+    ['MTH326', 'Real Analysis II', '300'],
+    ['MTH328', 'Complex Analysis II', '300'],
+    ['MTH421', 'Ordinary Differential Equation', '400'],
+    ['MTH424', 'General Topology', '400'],
+    ['MTH425', 'Lebesgue Measure and Integration', '400'],
+    ['MTH428', 'Partial Differential Equations', '400'],
+    ['MTH429', 'Functional Analysis', '400'],
+    ['MTH452', 'Project', '400']
+  ],
+  'Physics and Astronomy': [
+    ['PHY121', 'Fundamentals of Physics I', '100'],
+    ['PHY122', 'Fundamentals of Physics II', '100'],
+    ['PHY124', 'Fundamentals of Physics III', '100'],
+    ['PHY195', 'Practical Physics II', '100'],
+    ['PHY196', 'Practical Physics III', '100'],
+    ['PHY211', 'Structure of Matter', '200'],
+    ['PHY221', 'Mechanics', '200'],
+    ['PHY241', 'Waves', '200'],
+    ['PHY242', 'Physical Optics', '200'],
+    ['PHY251', 'Electromagnetism', '200'],
+    ['PHY262', 'Introduction to Atomic and Nuclear Physics', '200'],
+    ['PHY292', 'Practical Physics IV', '200'],
+    ['PHY301', 'Methods of Theoretical Physics I', '300'],
+    ['PHY302', 'Methods of Theoretical Physics II', '300'],
+    ['PHY311', 'Solid State Physics I', '300'],
+    ['PHY321', 'Relativity Physics', '300'],
+    ['PHY331', 'Thermal Physics', '300'],
+    ['PHY351', 'Electronics', '300'],
+    ['PHY362', 'Quantum Mechanics I', '300'],
+    ['PHY382', 'Introduction to Nanoscience and Nanotechnology', '300'],
+    ['PHY391', 'Practical Physics V', '300'],
+    ['PHY392', 'Practical Physics VI', '300'],
+    ['PHY393', 'Workshop Course I (Mechanical)', '300'],
+    ['PHY394', 'Workshop Course II (Electronics)', '300'],
+    ['PHY396', 'Measurements and Instrumentation', '300'],
+    ['PHY401', 'Computational Physics', '400'],
+    ['PHY403', 'General Physics', '400'],
+    ['PHY416', 'Solid State Physics', '400'],
+    ['PHY421', 'Analytical Mechanics', '400'],
+    ['PHY438', 'Statistical Physics', '400'],
+    ['PHY451', 'Electromagnetic Theory', '400'],
+    ['PHY461', 'Quantum Mechanics II', '400'],
+    ['PHY462', 'Nuclear Physics', '400'],
+    ['PHY491', 'Practical Physics VII', '400'],
+    ['PHY492', 'Practical Physics VIII', '400'],
+    ['PHY494', 'Project', '400']
+  ]
+};
+
 const insertCatalogCourse = db.prepare(
   'INSERT OR IGNORE INTO courses (code, title, level, department) VALUES (?, ?, ?, ?)'
 );
-for (const [code, title, level] of unnCsCatalog) insertCatalogCourse.run(code, title, level, CS);
+for (const [department, courseList] of Object.entries(CATALOG)) {
+  for (const [code, title, level] of courseList) {
+    insertCatalogCourse.run(code, title, level, department);
+  }
+}
 
 // 3. The demo student follows DEMO101 and DEMO102.
 const student = db.prepare('SELECT id FROM users WHERE email = ?').get('student@example.com');
