@@ -20,6 +20,7 @@ export default function Navbar() {
         <NavLink to="/" end className="nav-link">Timetable</NavLink>
         <NavLink to="/announcements" className="nav-link">Announcements</NavLink>
         {isRep && <NavLink to="/dashboard" className="nav-link">Rep Dashboard</NavLink>}
+        {user.role === 'admin' && <NavLink to="/admin" className="nav-link">Admin</NavLink>}
         <span className="nav-user">{user.full_name}</span>
         <button type="button" className="btn btn-small" onClick={handleLogout}>Log out</button>
       </nav>

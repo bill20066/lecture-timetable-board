@@ -357,6 +357,106 @@ th {
   }
 }
 
+/* ---------- Push alerts bell ---------- */
+.push-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--brand);
+  border-radius: 8px;
+  padding: 12px 14px;
+  margin: 12px 0;
+}
+
+/* ---------- Assistant rep codes ---------- */
+.new-code-box {
+  background: var(--success-bg);
+  border: 1px solid var(--success-border);
+  color: var(--success-text);
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin: 8px 0;
+}
+.code-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+.code-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--line);
+}
+.code-list li:last-child {
+  border-bottom: none;
+}
+.code-value {
+  font-size: 15px;
+}
+
+/* ---------- Admin panel ---------- */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 10px;
+}
+.stat-card {
+  background: var(--background);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+}
+.stat-card strong {
+  font-size: 22px;
+  color: var(--brand);
+}
+.stat-card span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.stat-list {
+  list-style: none;
+  margin: 0 0 12px;
+  padding: 0;
+}
+.stat-list li {
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+}
+.stat-list li:last-child {
+  border-bottom: none;
+}
+.form-spacer {
+  flex: 1;
+}
+
+/* ---------- Event badges (v2) ---------- */
+.announcement.is-event {
+  border-left-color: var(--brand);
+}
+.badge-test {
+  background: #8c1d18;
+}
+.badge-assignment {
+  background: var(--warning);
+}
+.badge-exam {
+  background: var(--brand);
+}
+.badge-other {
+  background: var(--accent);
+}
+
 /* Visible focus outline for keyboard users. */
 :focus-visible {
   outline: 3px solid var(--accent);

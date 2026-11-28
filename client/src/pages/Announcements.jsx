@@ -1,17 +1,23 @@
-// Announcements feed, newest first. Timetable changes get an orange border
-// and badge; general notices get blue. Message line breaks are kept.
+// Announcements feed, newest first, plus academic events (soonest first).
+// Timetable changes get an orange border and badge; general notices blue;
+// events are labelled by type (test, assignment, exam).
 import { useEffect, useState } from 'react';
 import {
   announcements as fetchAnnouncements,
-  courses as fetchCourses
+  courses as fetchCourses,
+  events as fetchEvents
 } from '../services/api';
 import { Loading, ErrorMessage } from '../components/Feedback';
+
+const EVENT_LABELS = { test: 'Test', assignment: 'Assignment', exam: 'Exam', other: 'Event' };
 
 export default function Announcements() {
   const [courses, setCourses] = useState([]);
   const [items, setItems] = useState([]);
+  const [eventItems, setEventItems] = useState([]);
   const [courseFilter, setCourseFilter] = useState('');
   const [loading, setLoading] = useState(true);
+  const [loadingEvents, setLoadingEvents] = useState(true);
   const [error, setError] = useState('');
 
   // Load the course list for the filter dropdown.
@@ -39,6 +45,23 @@ export default function Announcements() {
     return () => controller.abort();
   }, [courseFilter]);
 
+  // Academic events for the same filter, also cancelled on filter change.
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadingEvents(true);
+    fetchEvents(courseFilter, controller.signal)
+      .then((data) => {
+        setEventItems(data);
+        setLoadingEvents(false);
+      })
+      .catch((err) => {
+        if (err.name === 'AbortError') return;
+        setError(err.message);
+        setLoadingEvents(false);
+      });
+    return () => controller.abort();
+  }, [courseFilter]);
+
   return (
     <>
       <h1>Announcements</h1>
@@ -57,6 +80,37 @@ export default function Announcements() {
           ))}
         </select>
 
+        {/* Academic events (tests, assignments, exams) - soonest first. */}
+        <h2>Academic events</h2>
+        {loadingEvents ? (
+          <Loading />
+        ) : eventItems.length === 0 ? (
+          <p className="empty-state">No tests, assignments or exams posted yet.</p>
+        ) : (
+          eventItems.map((e) => (
+            <article key={'event-' + e.id} className="announcement is-event">
+              <div className="announcement-head">
+                <span className={'badge badge-' + e.event_type}>
+                  {EVENT_LABELS[e.event_type] || 'Event'}
+                </span>
+                <span className="announcement-meta">{e.course_code}</span>
+              </div>
+              <h3>{e.title}</h3>
+              <div className="announcement-meta">
+                {new Date(e.event_date + (e.event_time ? 'T' + e.event_time + ':00' : 'T00:00:00'))
+                  .toLocaleString('en-NG', {
+                    weekday: 'short', day: 'numeric', month: 'short', year: 'numeric',
+                    ...(e.event_time ? { hour: '2-digit', minute: '2-digit', hour12: true } : {})
+                  })}
+                {e.posted_by ? ` · Posted by ${e.posted_by}` : ''}
+              </div>
+              {e.description ? <p className="announcement-message">{e.description}</p> : null}
+            </article>
+          ))
+        )}
+
+        {/* Regular announcements, newest first. */}
+        <h2>Announcements</h2>
         {loading ? (
           <Loading />
         ) : items.length === 0 ? (

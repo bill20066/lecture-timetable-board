@@ -8,15 +8,21 @@ import {
   addEntry,
   updateEntry,
   deleteEntry,
-  addAnnouncement
+  addAnnouncement,
+  addEvent,
+  repCodes as fetchRepCodes,
+  createRepCode,
+  deleteRepCode
 } from '../services/api';
 import { Loading, ErrorMessage, Success } from '../components/Feedback';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+const EVENT_TYPES = ['test', 'assignment', 'exam', 'other'];
 
 const EMPTY_ENTRY = { course_id: '', day_of_week: 'Monday', start_time: '', end_time: '', venue: '', lecturer: '' };
 const EMPTY_ANNOUNCEMENT = { course_id: '', title: '', message: '' };
 const EMPTY_COURSE = { code: '', title: '', level: '' };
+const EMPTY_EVENT = { course_id: '', event_type: 'test', title: '', description: '', event_date: '', event_time: '' };
 
 export default function Dashboard() {
   const [courses, setCourses] = useState([]);
@@ -30,6 +36,10 @@ export default function Dashboard() {
   const [editingId, setEditingId] = useState(null); // null = adding, number = editing
   const [announcementForm, setAnnouncementForm] = useState(EMPTY_ANNOUNCEMENT);
   const [courseForm, setCourseForm] = useState(EMPTY_COURSE);
+  const [eventForm, setEventForm] = useState(EMPTY_EVENT);
+  const [codes, setCodes] = useState([]);
+  const [codeLabel, setCodeLabel] = useState('');
+  const [newCode, setNewCode] = useState(''); // last generated code, shown once
 
   async function loadData() {
     setLoading(true);
@@ -47,7 +57,14 @@ export default function Dashboard() {
 
   useEffect(() => {
     loadData();
+    loadCodes();
   }, []);
+
+  function loadCodes() {
+    fetchRepCodes()
+      .then(setCodes)
+      .catch((err) => setError(err.message));
+  }
 
   // Runs an action, showing its success or error message.
   async function run(action, successMessage) {
@@ -144,6 +161,54 @@ export default function Dashboard() {
     }
   }
 
+  async function handleEventSubmit(e) {
+    e.preventDefault();
+    const payload = {
+      course_id: Number(eventForm.course_id),
+      event_type: eventForm.event_type,
+      title: eventForm.title.trim(),
+      description: eventForm.description.trim(),
+      event_date: eventForm.event_date,
+      event_time: eventForm.event_time
+    };
+    const ok = await run(() => addEvent(payload), 'Event posted. Followers are being notified.');
+    if (ok) setEventForm(EMPTY_EVENT);
+  }
+
+  async function handleCreateCode(e) {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setNewCode('');
+    setBusy(true);
+    try {
+      const created = await createRepCode(codeLabel.trim());
+      setNewCode(created.code);
+      setCodeLabel('');
+      loadCodes();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteCode(code) {
+    if (!window.confirm('Delete code ' + code.code + '? Assistants can no longer register with it.')) return;
+    setError('');
+    setNotice('');
+    setBusy(true);
+    try {
+      const data = await deleteRepCode(code.id);
+      setNotice(data.message);
+      loadCodes();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <>
       <h1>Rep Dashboard</h1>
@@ -232,6 +297,88 @@ export default function Dashboard() {
                 {editingId && (
                   <button type="button" className="btn" onClick={cancelEdit}>Cancel</button>
                 )}
+              </div>
+            </form>
+          </section>
+
+          {/* (b2) Post an academic event */}
+          <section className="card">
+            <h2>Post an academic event</h2>
+            <p className="hint">Tests, assignment or project deadlines, exams — followers are notified immediately.</p>
+            <form onSubmit={handleEventSubmit}>
+              <label htmlFor="event-course">Course
+                <select
+                  id="event-course"
+                  value={eventForm.course_id}
+                  onChange={(e) => setEventForm({ ...eventForm, course_id: e.target.value })}
+                  required
+                >
+                  <option value="" disabled>Choose a course</option>
+                  {courses.map((c) => (
+                    <option key={c.id} value={c.id}>{c.code} — {c.title}</option>
+                  ))}
+                </select>
+              </label>
+              <div className="form-row">
+                <label htmlFor="event-type">Event type
+                  <select
+                    id="event-type"
+                    value={eventForm.event_type}
+                    onChange={(e) => setEventForm({ ...eventForm, event_type: e.target.value })}
+                  >
+                    <option value="test">Test</option>
+                    <option value="assignment">Assignment / Project</option>
+                    <option value="exam">Exam</option>
+                    <option value="other">Other</option>
+                  </select>
+                </label>
+                <label htmlFor="event-date">Date
+                  <input
+                    id="event-date"
+                    type="date"
+                    value={eventForm.event_date}
+                    onChange={(e) => setEventForm({ ...eventForm, event_date: e.target.value })}
+                    required
+                  />
+                </label>
+              </div>
+              <label htmlFor="event-title">Title
+                <input
+                  id="event-title"
+                  type="text"
+                  placeholder="e.g. Test 1 — Weeks 1 to 4"
+                  value={eventForm.title}
+                  onChange={(e) => setEventForm({ ...eventForm, title: e.target.value })}
+                  required
+                />
+              </label>
+              <div className="form-row">
+                <label htmlFor="event-time">Time (optional)
+                  <input
+                    id="event-time"
+                    type="time"
+                    value={eventForm.event_time}
+                    onChange={(e) => setEventForm({ ...eventForm, event_time: e.target.value })}
+                  />
+                </label>
+                <span className="form-spacer" aria-hidden="true"></span>
+              </div>
+              <label htmlFor="event-description">Details (optional)
+                <textarea
+                  id="event-description"
+                  placeholder="What to bring, topics covered, submission format..."
+                  value={eventForm.description}
+                  onChange={(e) => setEventForm({ ...eventForm, description: e.target.value })}
+                />
+              </label>
+              <div className="button-row">
+                <button
+                  type="submit"
+                  className="btn btn-primary"
+                  disabled={busy || !eventForm.course_id}
+                >
+                  Post event and notify
+                </button>
               </div>
             </form>
           </section>
@@ -361,6 +508,48 @@ export default function Dashboard() {
                 <button type="submit" className="btn btn-primary" disabled={busy}>Add course</button>
               </div>
             </form>
+          </section>
+
+          {/* (e) Assistant rep codes (v2) */}
+          <section className="card">
+            <h2>Assistant class rep codes</h2>
+            <p className="hint">
+              Create a code and share it with your assistant. When they register with it,
+              they get the same rep powers as you. Revoke a code at any time.
+            </p>
+            {newCode && (
+              <div className="new-code-box" role="status">
+                New code: <strong>{newCode}</strong> — share this with your assistant now; it is shown once here.
+              </div>
+            )}
+            <form onSubmit={handleCreateCode}>
+              <label htmlFor="code-label">Label (optional)
+                <input
+                  id="code-label"
+                  type="text"
+                  placeholder="e.g. Assistant rep 1"
+                  value={codeLabel}
+                  onChange={(e) => setCodeLabel(e.target.value)}
+                />
+              </label>
+              <div className="button-row">
+                <button type="submit" className="btn btn-primary" disabled={busy}>Create code</button>
+              </div>
+            </form>
+            {codes.length === 0 ? (
+              <p className="empty-state">No codes yet. Create one to add an assistant.</p>
+            ) : (
+              <ul className="code-list">
+                {codes.map((c) => (
+                  <li key={c.id}>
+                    <span className="code-value"><strong>{c.code}</strong>{c.label ? ` — ${c.label}` : ''}</span>
+                    <button type="button" className="btn btn-small btn-danger" onClick={() => handleDeleteCode(c)} disabled={busy}>
+                      Delete
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         </>
       )}

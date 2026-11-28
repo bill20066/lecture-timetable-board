@@ -8,6 +8,10 @@ const authRoutes = require('./routes/auth');
 const courseRoutes = require('./routes/courses');
 const timetableRoutes = require('./routes/timetable');
 const announcementRoutes = require('./routes/announcements');
+const eventRoutes = require('./routes/events');
+const adminRoutes = require('./routes/admin');
+const pushRoutes = require('./routes/push');
+const repCodeRoutes = require('./routes/repCodes');
 const { notFound, errorHandler } = require('./middleware/errorHandler');
 
 const app = express();
@@ -37,6 +41,10 @@ app.use('/api/auth', authRoutes);
 app.use('/api/courses', courseRoutes);
 app.use('/api/timetable', timetableRoutes);
 app.use('/api/announcements', announcementRoutes);
+app.use('/api/events', eventRoutes);
+app.use('/api/admin', adminRoutes);
+app.use('/api/push', pushRoutes);
+app.use('/api/rep-codes', repCodeRoutes);
 
 // Serve the built React app from client/dist when it exists (one-service hosting).
 const clientDist = path.resolve(__dirname, '..', '..', 'client', 'dist');

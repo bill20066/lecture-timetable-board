@@ -21,6 +21,29 @@ project demo.
 - One language (JavaScript), one database file (SQLite), one server address
   in production. No database server to install, free to host.
 
+### v2 extensions (added after the original build, on request)
+
+The original spec said "no push notifications" and only lecture changes.
+These were added as documented extensions:
+
+- **Web push notifications.** Students tap "🔔 Enable lecture alerts" once;
+  every later alert pops up on the phone's lock screen with sound/vibration,
+  even with the app closed (service worker + VAPID keys + `web-push`).
+  No app can force through Do Not Disturb — iOS also needs "Add to Home
+  Screen" first (the button explains this to the student).
+- **Academic events.** Reps can post tests, assignment/project deadlines and
+  exams with a date (and optional time) — stored in an `events` table and
+  emailed + pushed to followers. Shown on the Announcements page.
+- **Assistant class rep codes.** A rep mints invite codes in the dashboard
+  and shares them with assistants; registering with one grants rep rights.
+  Codes can be revoked. The environment `REP_INVITE_CODE` still bootstraps
+  the first rep.
+- **Admin panel** (`/admin`, admins only). Records of everyone registered —
+  department, level, gender — with totals and filters. New users choose
+  department, level and gender at registration. Admins register with the
+  `ADMIN_INVITE_CODE`.
+- **Registration profile fields:** department, level (100–500), gender.
+
 ## 2. Features by role
 
 | Ability | Student | Rep | Admin |
@@ -136,6 +159,10 @@ non-`/api` GET path (plain middleware, not a wildcard route string).
 | `EMAIL_USER` | `yourname@gmail.com` | Gmail address |
 | `EMAIL_PASS` | `abcdefghijklmnop` | Gmail **app password** (not your normal password) |
 | `EMAIL_FROM` | `Lecture Board <yourname@gmail.com>` | From header and BCC 'to' address |
+| `ADMIN_INVITE_CODE` | `ADMIN-DEMO-CHANGE-ME` | Enter this at registration to become an admin (see the admin panel) |
+| `VAPID_PUBLIC_KEY` | generated base64 string | Web push public key (`npx web-push generate-vapid-keys`) |
+| `VAPID_PRIVATE_KEY` | generated base64 string | Web push private key — keep secret, must match the public key |
+| `VAPID_SUBJECT` | `mailto:you@example.com` | Contact address sent with push subscriptions |
 
 Never commit a real `.env`. `.gitignore` excludes it.
 
@@ -206,6 +233,13 @@ curl** during the build. UI tests are listed for you to click through.
 | 44 | With real Gmail app password + follower | email `[DEMO101] Timetable change` arrives (check Spam) | ⬜ needs your real Gmail app password |
 | 45 | Mobile width 375px | no horizontal scrolling on any page | ⬜ run yourself |
 
+v2 additions to test by hand in the browser: tap "🔔 Enable lecture alerts"
+and allow the browser prompt (Android Chrome) → post a change from the rep
+account → the notification pops on the phone lock screen. On iPhone: Share →
+Add to Home Screen first. Register with department/level/gender, then check
+the Admin panel totals. Create an assistant code, register with it in a
+private window, confirm the new account gets the Rep Dashboard.
+
 ## 9. Deployment on a free tier
 
 Target: one free-tier web service ([PLACEHOLDER: chosen host]) running the
@@ -259,6 +293,16 @@ Base path `/api`. Errors are always `{"error": "Human readable message"}`.
 | GET | `/api/announcements` | yes | any | Newest first (max 100); `?course=`, `?mine=true` |
 | POST | `/api/announcements` | yes | rep/admin | Post notice → emails followers |
 | DELETE | `/api/announcements/:id` | yes | rep/admin | Delete (no email) |
+| GET | `/api/events` | yes | any | Academic events, soonest first; `?course=`, `?mine=true` |
+| POST | `/api/events` | yes | rep/admin | Post test/assignment/exam → emails + pushes followers |
+| DELETE | `/api/events/:id` | yes | rep/admin | Delete event (no email) |
+| GET | `/api/rep-codes` | yes | rep/admin | List my assistant rep codes |
+| POST | `/api/rep-codes` | yes | rep/admin | Create an assistant rep code |
+| DELETE | `/api/rep-codes/:id` | yes | rep/admin | Revoke a code (own codes; admin any) |
+| GET | `/api/push/public-key` | yes | any | VAPID public key for subscribing |
+| POST | `/api/push/subscribe` | yes | any | Save this device's push subscription |
+| POST | `/api/push/unsubscribe` | yes | any | Remove this device's subscription |
+| GET | `/api/admin/records` | yes | admin | All users + totals (department/level/gender) |
 
 Status codes: 200/201 success, 400 validation, 401 not logged in/invalid
 token, 403 wrong role, 404 not found, 409 conflict, 500 unexpected.
@@ -292,6 +336,11 @@ Limitations (state these honestly in the defense):
 - No multi-department support.
 - SQLite on free hosting may lose data without a persistent disk.
 - Gmail daily sending limits apply.
+- Push notifications cannot force through Do Not Disturb / silent mode (no
+  app can, by design). They arrive as a normal loud lock-screen alert.
+- On iPhone/iPad, push only works after "Add to Home Screen" (Apple rule);
+  the button shows the student that instruction automatically.
+- Push needs HTTPS, which the free Render deploy already provides.
 
 Future work: SMS/push notifications, mobile app, many departments, admin
 approval of reps, password reset by email, clash detection.
@@ -361,6 +410,20 @@ listed here (per the project rules):
 12. **Git identity placeholder** — the local repo's commit was authored as
     "Your Name <you@example.com>"; run `git config user.name/user.email` and
     `git commit --amend --reset-author` before pushing (guide, Part 1).
+13. **v2 extensions were user-requested additions**, not part of the original
+    spec: push notifications, academic events, the admin panel, assistant
+    rep codes, and registration profile fields (see "v2 extensions" in the
+    Overview). The original endpoints and behaviour are unchanged.
+14. **Push uses plain web-push + VAPID** (free, no Firebase account needed).
+    A generated key pair is provided; the human should generate a fresh pair
+    for production (`npx web-push generate-vapid-keys`).
+15. **Assistant codes are per-rep rows** in a `rep_invite_codes` table rather
+    than changing the global env code, so reps can mint and revoke their own
+    assistants without touching the server config.
+16. **Events are a separate table** (not a new announcements `type`) because
+    the announcements table has a CHECK constraint on `type` that SQLite
+    cannot alter in place on existing databases; a separate table is simpler
+    and keeps the events page clean.
 
 ## 15. What the agent verified vs. what you must do
 
@@ -376,8 +439,10 @@ Not verifiable by the agent (you must run these):
 
 ### Things the human must customise
 
-1. `server/.env` — real `JWT_SECRET`, `REP_INVITE_CODE`, Gmail address +
-   app password, `CLIENT_URL` when deployed.
+1. `server/.env` (and the same values on the host) — real `JWT_SECRET`,
+   `REP_INVITE_CODE`, `ADMIN_INVITE_CODE`, Gmail address + app password,
+   `VAPID_PUBLIC_KEY`/`VAPID_PRIVATE_KEY`/`VAPID_SUBJECT`, and `CLIENT_URL`
+   when deployed.
 2. `[PLACEHOLDER]` course names, venues and lecturers in `server/src/seed.js`.
 3. Brand name in `client/src/components/Navbar.jsx` and colours in
    `client/src/styles.css`.

@@ -7,6 +7,7 @@ import {
   unfollow
 } from '../services/api';
 import { Loading, ErrorMessage, Success } from '../components/Feedback';
+import PushButton from '../components/PushButton';
 
 const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 
@@ -73,6 +74,8 @@ export default function Timetable() {
       <h1>Timetable</h1>
       <ErrorMessage message={error} />
       <Success message={notice} />
+
+      <PushButton />
 
       <section className="card">
         <h2>Courses I follow</h2>

@@ -107,3 +107,46 @@ export function addAnnouncement(payload) {
 export function deleteAnnouncement(id) {
   return request(`/api/announcements/${id}`, { method: 'DELETE' });
 }
+
+// --- v2 additions: events, push, rep codes, admin ---
+
+export function events(courseId, signal) {
+  const query = courseId ? '?course=' + courseId : '';
+  return request('/api/events' + query, { signal });
+}
+
+export function addEvent(payload) {
+  return request('/api/events', { method: 'POST', body: payload });
+}
+
+export function deleteEvent(id) {
+  return request(`/api/events/${id}`, { method: 'DELETE' });
+}
+
+export function getPushPublicKey() {
+  return request('/api/push/public-key');
+}
+
+export function subscribePush(subscription) {
+  return request('/api/push/subscribe', { method: 'POST', body: subscription });
+}
+
+export function unsubscribePush(endpoint) {
+  return request('/api/push/unsubscribe', { method: 'POST', body: { endpoint } });
+}
+
+export function repCodes() {
+  return request('/api/rep-codes');
+}
+
+export function createRepCode(label) {
+  return request('/api/rep-codes', { method: 'POST', body: { label } });
+}
+
+export function deleteRepCode(id) {
+  return request(`/api/rep-codes/${id}`, { method: 'DELETE' });
+}
+
+export function adminRecords() {
+  return request('/api/admin/records');
+}

@@ -4,7 +4,7 @@ const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 const { requireAuth } = require('../middleware/auth');
-const { isEmail } = require('../utils/validate');
+const { isEmail, isLevel, isGender } = require('../utils/validate');
 
 const router = express.Router();
 
@@ -19,15 +19,42 @@ function signToken(user) {
 
 // Never return password_hash to a client.
 function publicUser(row) {
-  return { id: row.id, full_name: row.full_name, email: row.email, role: row.role };
+  return {
+    id: row.id,
+    full_name: row.full_name,
+    email: row.email,
+    role: row.role,
+    department: row.department,
+    level: row.level,
+    gender: row.gender
+  };
 }
 
-// Create an account. Role is 'student' unless a correct rep_code is supplied, then 'rep'.
+// Work out the role from the code a new user typed.
+// Admin code (env) -> admin. Environment rep code or a rep-minted
+// assistant code -> rep. Anything else is rejected.
+function roleForCode(rep_code) {
+  const adminCode = process.env.ADMIN_INVITE_CODE || '';
+  const envRepCode = process.env.REP_INVITE_CODE || '';
+
+  if (adminCode && rep_code === adminCode) return 'admin';
+  if (envRepCode && rep_code === envRepCode) return 'rep';
+
+  const assistantCode = db.prepare('SELECT id FROM rep_invite_codes WHERE code = ?').get(rep_code);
+  if (assistantCode) return 'rep';
+
+  return null; // wrong code
+}
+
+// Create an account. Role is 'student' unless a correct code is supplied.
 router.post('/register', (req, res) => {
   const full_name = String(req.body.full_name || '').trim();
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   const rep_code = String(req.body.rep_code || '').trim();
+  const department = String(req.body.department || '').trim();
+  const level = String(req.body.level || '').trim();
+  const gender = String(req.body.gender || '').trim().toLowerCase();
 
   if (full_name.length < 2 || full_name.length > 100) {
     return res.status(400).json({ error: 'Full name must be 2 to 100 characters.' });
@@ -38,13 +65,22 @@ router.post('/register', (req, res) => {
   if (password.length < 8) {
     return res.status(400).json({ error: 'Password must be at least 8 characters.' });
   }
+  if (department.length < 2 || department.length > 100) {
+    return res.status(400).json({ error: 'Department must be 2 to 100 characters.' });
+  }
+  if (!isLevel(level)) {
+    return res.status(400).json({ error: 'Level must be 100, 200, 300, 400 or 500.' });
+  }
+  if (!isGender(gender)) {
+    return res.status(400).json({ error: 'Gender must be male or female.' });
+  }
 
   let role = 'student';
   if (rep_code) {
-    if (rep_code !== (process.env.REP_INVITE_CODE || '')) {
+    role = roleForCode(rep_code);
+    if (!role) {
       return res.status(400).json({ error: 'The course rep code is not correct.' });
     }
-    role = 'rep';
   }
 
   const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
@@ -53,11 +89,12 @@ router.post('/register', (req, res) => {
   }
 
   const password_hash = bcrypt.hashSync(password, 10); // cost 10
-  const info = db.prepare(
-    'INSERT INTO users (full_name, email, password_hash, role) VALUES (?, ?, ?, ?)'
-  ).run(full_name, email, password_hash, role);
+  const info = db.prepare(`
+    INSERT INTO users (full_name, email, password_hash, role, department, level, gender)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(full_name, email, password_hash, role, department, level, gender);
 
-  const user = { id: info.lastInsertRowid, full_name, email, role };
+  const user = { id: info.lastInsertRowid, full_name, email, role, department, level, gender };
   res.status(201).json({ token: signToken(user), user });
 });
 
@@ -75,7 +112,7 @@ router.post('/login', (req, res) => {
 
 // Return the current user from the database (the role may have changed since login).
 router.get('/me', requireAuth, (req, res) => {
-  const row = db.prepare('SELECT id, full_name, email, role FROM users WHERE id = ?').get(req.user.id);
+  const row = db.prepare('SELECT id, full_name, email, role, department, level, gender FROM users WHERE id = ?').get(req.user.id);
   if (!row) {
     return res.status(404).json({ error: 'User not found.' });
   }

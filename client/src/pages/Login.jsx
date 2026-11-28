@@ -13,6 +13,9 @@ export default function Login() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [department, setDepartment] = useState('');
+  const [level, setLevel] = useState('');
+  const [gender, setGender] = useState('');
   const [repCode, setRepCode] = useState('');
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -29,7 +32,14 @@ export default function Login() {
       if (mode === 'login') {
         data = await login(email.trim(), password);
       } else {
-        const payload = { full_name: fullName.trim(), email: email.trim(), password };
+        const payload = {
+          full_name: fullName.trim(),
+          email: email.trim(),
+          password,
+          department: department.trim(),
+          level,
+          gender
+        };
         if (repCode.trim()) payload.rep_code = repCode.trim();
         data = await register(payload);
       }
@@ -85,7 +95,44 @@ export default function Login() {
         {mode === 'register' && (
           <>
             <p className="hint">Password must be at least 8 characters.</p>
-            <label htmlFor="rep-code">Course rep code <span className="hint-inline">(optional)</span>
+            <label htmlFor="department">Department
+              <input
+                id="department"
+                type="text"
+                placeholder="e.g. Computer Science"
+                value={department}
+                onChange={(e) => setDepartment(e.target.value)}
+                required
+              />
+            </label>
+            <div className="form-row">
+              <label htmlFor="level">Level
+                <select
+                  id="level"
+                  value={level}
+                  onChange={(e) => setLevel(e.target.value)}
+                  required
+                >
+                  <option value="" disabled>Choose level</option>
+                  {['100', '200', '300', '400', '500'].map((l) => (
+                    <option key={l} value={l}>{l}</option>
+                  ))}
+                </select>
+              </label>
+              <label htmlFor="gender">Gender
+                <select
+                  id="gender"
+                  value={gender}
+                  onChange={(e) => setGender(e.target.value)}
+                  required
+                >
+                  <option value="" disabled>Choose gender</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                </select>
+              </label>
+            </div>
+            <label htmlFor="rep-code">Class rep code <span className="hint-inline">(optional)</span>
               <input
                 id="rep-code"
                 type="text"
