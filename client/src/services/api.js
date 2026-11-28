@@ -150,3 +150,7 @@ export function deleteRepCode(id) {
 export function adminRecords() {
   return request('/api/admin/records');
 }
+
+export function departments() {
+  return request('/api/departments');
+}

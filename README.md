@@ -313,6 +313,7 @@ Base path `/api`. Errors are always `{"error": "Human readable message"}`.
 | POST | `/api/push/subscribe` | yes | any | Save this device's push subscription |
 | POST | `/api/push/unsubscribe` | yes | any | Remove this device's subscription |
 | GET | `/api/admin/records` | yes | admin | All users + totals (department/level/gender) |
+| GET | `/api/departments` | no | — | Official UNN faculty/department list (signup dropdown) |
 
 Status codes: 200/201 success, 400 validation, 401 not logged in/invalid
 token, 403 wrong role, 404 not found, 409 conflict, 500 unexpected.
@@ -434,6 +435,16 @@ listed here (per the project rules):
     the announcements table has a CHECK constraint on `type` that SQLite
     cannot alter in place on existing databases; a separate table is simpler
     and keeps the events page clean.
+17. **Departments are a fixed official list** (`server/src/utils/departments.js`,
+    16 UNN faculties, 80 undergraduate departments, compiled from
+    unn.edu.ng). The signup and add-course pages use dropdowns from this
+    list, and registration validates against it (case/space variants are
+    canonicalised). To correct or add a department, edit that one file.
+    No live scraping of the school portal: registration must never depend
+    on another website's uptime, and portal course lists are behind a
+    student login anyway. Department course catalogs are imported on demand
+    (Computer Science is seeded; others are pasted from the portal and
+    baked into seed.js).
 
 ## 15. What the agent verified vs. what you must do
 

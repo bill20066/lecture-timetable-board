@@ -5,6 +5,7 @@ const jwt = require('jsonwebtoken');
 const db = require('../config/db');
 const { requireAuth } = require('../middleware/auth');
 const { isEmail, isLevel, isGender } = require('../utils/validate');
+const { canonicalDepartment } = require('../utils/departments');
 
 const router = express.Router();
 
@@ -52,7 +53,7 @@ router.post('/register', (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
   const rep_code = String(req.body.rep_code || '').trim();
-  const department = String(req.body.department || '').trim();
+  const department = canonicalDepartment(req.body.department);
   const level = String(req.body.level || '').trim();
   const gender = String(req.body.gender || '').trim().toLowerCase();
 
@@ -65,8 +66,8 @@ router.post('/register', (req, res) => {
   if (password.length < 8) {
     return res.status(400).json({ error: 'Password must be at least 8 characters.' });
   }
-  if (department.length < 2 || department.length > 100) {
-    return res.status(400).json({ error: 'Department must be 2 to 100 characters.' });
+  if (!department) {
+    return res.status(400).json({ error: 'Choose your department from the list.' });
   }
   if (!isLevel(level)) {
     return res.status(400).json({ error: 'Level must be 100, 200, 300, 400 or 500.' });

@@ -12,7 +12,8 @@ import {
   addEvent,
   repCodes as fetchRepCodes,
   createRepCode,
-  deleteRepCode
+  deleteRepCode,
+  departments as fetchDepartments
 } from '../services/api';
 import { Loading, ErrorMessage, Success } from '../components/Feedback';
 
@@ -37,6 +38,7 @@ export default function Dashboard() {
   const [announcementForm, setAnnouncementForm] = useState(EMPTY_ANNOUNCEMENT);
   const [courseForm, setCourseForm] = useState(EMPTY_COURSE);
   const [eventForm, setEventForm] = useState(EMPTY_EVENT);
+  const [facultyGroups, setFacultyGroups] = useState([]);
   const [codes, setCodes] = useState([]);
   const [codeLabel, setCodeLabel] = useState('');
   const [newCode, setNewCode] = useState(''); // last generated code, shown once
@@ -58,6 +60,7 @@ export default function Dashboard() {
   useEffect(() => {
     loadData();
     loadCodes();
+    fetchDepartments().then((d) => setFacultyGroups(d.faculties)).catch(() => {});
   }, []);
 
   function loadCodes() {
@@ -506,13 +509,20 @@ export default function Dashboard() {
                 />
               </label>
               <label htmlFor="course-department">Department (optional)
-                <input
+                <select
                   id="course-department"
-                  type="text"
-                  placeholder="e.g. Computer Science"
                   value={courseForm.department}
                   onChange={(e) => setCourseForm({ ...courseForm, department: e.target.value })}
-                />
+                >
+                  <option value="">— No department (standalone course) —</option>
+                  {facultyGroups.map((group) => (
+                    <optgroup key={group.faculty} label={group.faculty + ' Faculty'}>
+                      {group.departments.map((dept) => (
+                        <option key={dept} value={dept}>{dept}</option>
+                      ))}
+                    </optgroup>
+                  ))}
+                </select>
               </label>
               <p className="hint">
                 Tip: set the department AND level to add the course to the catalog —

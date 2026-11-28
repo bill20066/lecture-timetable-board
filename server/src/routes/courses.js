@@ -3,6 +3,7 @@ const express = require('express');
 const db = require('../config/db');
 const { requireAuth, requireRole } = require('../middleware/auth');
 const { cleanCourseCode, isCourseCode, toId } = require('../utils/validate');
+const { canonicalDepartment } = require('../utils/departments');
 
 const router = express.Router();
 
@@ -34,7 +35,8 @@ router.post('/', requireAuth, requireRole('rep', 'admin'), (req, res) => {
   const code = cleanCourseCode(req.body.code);
   const title = String(req.body.title || '').trim();
   const level = String(req.body.level || '').trim();
-  const department = String(req.body.department || '').trim();
+  const departmentInput = String(req.body.department || '').trim();
+  const department = departmentInput ? canonicalDepartment(departmentInput) : null;
 
   if (!isCourseCode(code)) {
     return res.status(400).json({ error: 'Course code must be 2 to 5 capital letters followed by 2 to 4 numbers, e.g. CSC201.' });
@@ -42,8 +44,8 @@ router.post('/', requireAuth, requireRole('rep', 'admin'), (req, res) => {
   if (title.length < 2 || title.length > 150) {
     return res.status(400).json({ error: 'Course title must be 2 to 150 characters.' });
   }
-  if (department.length > 100) {
-    return res.status(400).json({ error: 'Department must be at most 100 characters.' });
+  if (departmentInput && !department) {
+    return res.status(400).json({ error: 'Choose a department from the official UNN list.' });
   }
 
   const existing = db.prepare('SELECT id FROM courses WHERE code = ?').get(code);
