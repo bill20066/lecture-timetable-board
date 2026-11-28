@@ -47,12 +47,23 @@ These were added as documented extensions:
   a department (e.g. Computer Science). A student who registers with that
   department and level automatically follows all its catalog courses of
   their level (and can unfollow anything). Reps adding a course with a
-  department and level extend the catalog. The seeded catalog contains the
-  official UNN BSc Computer Science core courses (COS, 100–400 level) from
-  the Faculty of Physical Sciences course-modules page — review before a
-  real deployment, since course lists can change by session. Other
-  departments are added the same way (no live school-site scraping by
-  design: registration must never depend on another website's uptime).
+  department and level extend the catalog. The seeded catalog now covers
+  **11 departments / 480 courses**, imported once from official UNN faculty
+  sites (majors only, no electives/GSP/ancillaries): Computer Science,
+  Mathematics, Physics and Astronomy, History and International Studies,
+  Music, Mass Communication, Economics, Psychology, Religious and Cultural
+  Studies, Social Work, Management. Departments whose undergrad lists are
+  not on public faculty sites are still empty until their list is pasted
+  from the student portal and baked into `server/src/seed.js` (see the
+  source comment above `CATALOG`). No live school-site scraping by design:
+  registration must never depend on another website's uptime, and course
+  lists change by session.
+- **Department typeahead (v2.3).** Signup and add-course use a
+  type-as-you-type search box fed by `GET /api/departments`, not a select
+  dropdown. Suggestions show the faculty name; keyboard navigation
+  (arrows/Enter/Esc) works; text that does not match an official department
+  reverts on blur, so only listed departments can be submitted — and the
+  server rejects anything non-canonical anyway (400).
 
 ## 2. Features by role
 
@@ -313,7 +324,7 @@ Base path `/api`. Errors are always `{"error": "Human readable message"}`.
 | POST | `/api/push/subscribe` | yes | any | Save this device's push subscription |
 | POST | `/api/push/unsubscribe` | yes | any | Remove this device's subscription |
 | GET | `/api/admin/records` | yes | admin | All users + totals (department/level/gender) |
-| GET | `/api/departments` | no | — | Official UNN faculty/department list (signup dropdown) |
+| GET | `/api/departments` | no | — | Official UNN faculty/department list (signup typeahead) |
 
 Status codes: 200/201 success, 400 validation, 401 not logged in/invalid
 token, 403 wrong role, 404 not found, 409 conflict, 500 unexpected.
@@ -437,14 +448,30 @@ listed here (per the project rules):
     and keeps the events page clean.
 17. **Departments are a fixed official list** (`server/src/utils/departments.js`,
     16 UNN faculties, 80 undergraduate departments, compiled from
-    unn.edu.ng). The signup and add-course pages use dropdowns from this
+    unn.edu.ng). The signup and add-course pages use a type-as-you-type
+    search box (typeahead, v2.3 — replaced the plain dropdown) fed from this
     list, and registration validates against it (case/space variants are
     canonicalised). To correct or add a department, edit that one file.
     No live scraping of the school portal: registration must never depend
     on another website's uptime, and portal course lists are behind a
     student login anyway. Department course catalogs are imported on demand
-    (Computer Science is seeded; others are pasted from the portal and
-    baked into seed.js).
+    and baked into seed.js.
+18. **Typeahead locks the input to the official list.** The input is a text
+    box, not a select, so the client hardens it: suggestions come only from
+    `/api/departments`, blur reverts text that does not exactly match a
+    canonical department (normalising `&`/`.`/case/spacing), and the
+    register form refuses to submit without a chosen department. The server
+    still validates independently — a crafted API call without a valid
+    department gets 400.
+19. **Catalogs are majors-only, from official faculty sites.** For each
+    seeded department only courses with the department's own course prefix
+    are kept (no GSP/entrepreneurship/service courses, no electives, no
+    postgraduate courses). Sources are the faculties' public "course
+    modules" pages (physicalscs/arts/socialscs/management.unn.edu.ng),
+    fetched once and baked into seed.js. Departments whose public pages are
+    empty stubs or postgraduate-only (e.g. Nursing Sciences lists only 7xx
+    MSc courses) stay empty until the real undergrad list is pasted from
+    the student portal.
 
 ## 15. What the agent verified vs. what you must do
 
