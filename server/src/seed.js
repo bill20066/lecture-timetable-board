@@ -17,7 +17,7 @@ db.prepare(`
   VALUES (?, ?, ?, ?, ?, ?, ?)
 `).run('[PLACEHOLDER] Demo Student', 'student@example.com', password_hash, 'student', 'Computer Science', '200', 'female');
 
-// 2. Demo courses.
+// 2. Demo courses (generic placeholders used in the project demo).
 const courses = [
   ['DEMO101', '[PLACEHOLDER] Introduction to Computing', '100'],
   ['DEMO102', '[PLACEHOLDER] Introduction to Programming', '100'],
@@ -25,6 +25,46 @@ const courses = [
 ];
 const insertCourse = db.prepare('INSERT OR IGNORE INTO courses (code, title, level) VALUES (?, ?, ?)');
 for (const [code, title, level] of courses) insertCourse.run(code, title, level);
+
+// 2b. Course catalog: official UNN BSc Computer Science core courses.
+// Source: physicalscs.unn.edu.ng "Computer Science Department - Course
+// Modules" (review before a real deployment; courses can change by session).
+// New students who register with department "Computer Science" and a level
+// below automatically follow ALL these courses of that level.
+// General studies (GSP) and elective ancillary courses are intentionally
+// left out - paste more lists from the portal to extend the catalog.
+const CS = 'Computer Science';
+const unnCsCatalog = [
+  // 100 level
+  ['COS101', 'Introduction to Computer Science', '100'],
+  ['COS102', 'Introduction to Computer System', '100'],
+  ['COS104', 'Computing Practice', '100'],
+  // 200 level
+  ['COS201', 'Computer Programming I', '200'],
+  ['COS202', 'Computer Programming II', '200'],
+  ['COS222', 'File Processing', '200'],
+  ['COS251', 'Machine and Assembly Language', '200'],
+  // 300 level
+  ['COS301', 'Introduction to Digital Design', '300'],
+  ['COS303', 'Introduction to Micro Computer Systems', '300'],
+  ['COS311', 'Numerical Methods I', '300'],
+  ['COS331', 'Compiler Construction', '300'],
+  ['COS333', 'Operating Systems I', '300'],
+  ['COS341', 'Computer Architecture', '300'],
+  ['COS352', 'Data Structures', '300'],
+  ['COS372', 'Laboratory for Digital Design', '300'],
+  ['COS374', 'Student Industrial Work Experience', '300'],
+  // 400 level
+  ['COS451', 'Algorithms', '400'],
+  ['COS461', 'Organisation of Programming Languages', '400'],
+  ['COS452', 'Computer Centre Management', '400'],
+  ['COS462', 'Structured Programming', '400'],
+  ['COS471', 'Project', '400']
+];
+const insertCatalogCourse = db.prepare(
+  'INSERT OR IGNORE INTO courses (code, title, level, department) VALUES (?, ?, ?, ?)'
+);
+for (const [code, title, level] of unnCsCatalog) insertCatalogCourse.run(code, title, level, CS);
 
 // 3. The demo student follows DEMO101 and DEMO102.
 const student = db.prepare('SELECT id FROM users WHERE email = ?').get('student@example.com');

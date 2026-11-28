@@ -95,6 +95,17 @@ router.post('/register', (req, res) => {
   `).run(full_name, email, password_hash, role, department, level, gender);
 
   const user = { id: info.lastInsertRowid, full_name, email, role, department, level, gender };
+
+  // Catalog auto-enrollment: a new student immediately follows every course
+  // of their own department and level (if the department has catalog courses).
+  // Following is idempotent and the student can unfollow anything later.
+  if (department && level) {
+    db.prepare(`
+      INSERT OR IGNORE INTO enrollments (user_id, course_id)
+      SELECT ?, id FROM courses WHERE department = ? AND level = ?
+    `).run(user.id, department, level);
+  }
+
   res.status(201).json({ token: signToken(user), user });
 });
 

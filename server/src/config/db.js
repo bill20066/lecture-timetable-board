@@ -114,4 +114,11 @@ for (const [column, definition] of [
   }
 }
 
+// v2.1: courses know their department, so a new student can be enrolled
+// automatically in every course of their department and level.
+const courseColumns = db.prepare('PRAGMA table_info(courses)').all().map((c) => c.name);
+if (!courseColumns.includes('department')) {
+  db.exec("ALTER TABLE courses ADD COLUMN department TEXT");
+}
+
 module.exports = db;

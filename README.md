@@ -43,6 +43,16 @@ These were added as documented extensions:
   department, level and gender at registration. Admins register with the
   `ADMIN_INVITE_CODE`.
 - **Registration profile fields:** department, level (100–500), gender.
+- **Department course catalog with auto-enrollment.** Courses can belong to
+  a department (e.g. Computer Science). A student who registers with that
+  department and level automatically follows all its catalog courses of
+  their level (and can unfollow anything). Reps adding a course with a
+  department and level extend the catalog. The seeded catalog contains the
+  official UNN BSc Computer Science core courses (COS, 100–400 level) from
+  the Faculty of Physical Sciences course-modules page — review before a
+  real deployment, since course lists can change by session. Other
+  departments are added the same way (no live school-site scraping by
+  design: registration must never depend on another website's uptime).
 
 ## 2. Features by role
 

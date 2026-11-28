@@ -21,7 +21,7 @@ const EVENT_TYPES = ['test', 'assignment', 'exam', 'other'];
 
 const EMPTY_ENTRY = { course_id: '', day_of_week: 'Monday', start_time: '', end_time: '', venue: '', lecturer: '' };
 const EMPTY_ANNOUNCEMENT = { course_id: '', title: '', message: '' };
-const EMPTY_COURSE = { code: '', title: '', level: '' };
+const EMPTY_COURSE = { code: '', title: '', level: '', department: '' };
 const EMPTY_EVENT = { course_id: '', event_type: 'test', title: '', description: '', event_date: '', event_time: '' };
 
 export default function Dashboard() {
@@ -154,6 +154,7 @@ export default function Dashboard() {
       title: courseForm.title.trim()
     };
     if (courseForm.level.trim()) payload.level = courseForm.level.trim();
+    if (courseForm.department.trim()) payload.department = courseForm.department.trim();
     const ok = await run(() => addCourse(payload), 'Course added.');
     if (ok) {
       setCourseForm(EMPTY_COURSE);
@@ -504,6 +505,19 @@ export default function Dashboard() {
                   required
                 />
               </label>
+              <label htmlFor="course-department">Department (optional)
+                <input
+                  id="course-department"
+                  type="text"
+                  placeholder="e.g. Computer Science"
+                  value={courseForm.department}
+                  onChange={(e) => setCourseForm({ ...courseForm, department: e.target.value })}
+                />
+              </label>
+              <p className="hint">
+                Tip: set the department AND level to add the course to the catalog —
+                new students registering for that department and level will follow it automatically.
+              </p>
               <div className="button-row">
                 <button type="submit" className="btn btn-primary" disabled={busy}>Add course</button>
               </div>

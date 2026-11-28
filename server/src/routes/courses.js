@@ -9,7 +9,7 @@ const router = express.Router();
 // All courses ordered by code, each with followed=true/false for the current user.
 router.get('/', requireAuth, (req, res) => {
   const rows = db.prepare(`
-    SELECT courses.id, courses.code, courses.title, courses.level,
+    SELECT courses.id, courses.code, courses.title, courses.level, courses.department,
            CASE WHEN enrollments.id IS NULL THEN 0 ELSE 1 END AS followed_raw
     FROM courses
     LEFT JOIN enrollments
@@ -22,15 +22,19 @@ router.get('/', requireAuth, (req, res) => {
     code: row.code,
     title: row.title,
     level: row.level,
+    department: row.department,
     followed: row.followed_raw === 1
   })));
 });
 
 // Add a course. Only rep/admin (checked on the server, not just hidden in the UI).
+// Setting a department makes the course part of the catalog: students who
+// register with that department and level follow it automatically.
 router.post('/', requireAuth, requireRole('rep', 'admin'), (req, res) => {
   const code = cleanCourseCode(req.body.code);
   const title = String(req.body.title || '').trim();
   const level = String(req.body.level || '').trim();
+  const department = String(req.body.department || '').trim();
 
   if (!isCourseCode(code)) {
     return res.status(400).json({ error: 'Course code must be 2 to 5 capital letters followed by 2 to 4 numbers, e.g. CSC201.' });
@@ -38,15 +42,18 @@ router.post('/', requireAuth, requireRole('rep', 'admin'), (req, res) => {
   if (title.length < 2 || title.length > 150) {
     return res.status(400).json({ error: 'Course title must be 2 to 150 characters.' });
   }
+  if (department.length > 100) {
+    return res.status(400).json({ error: 'Department must be at most 100 characters.' });
+  }
 
   const existing = db.prepare('SELECT id FROM courses WHERE code = ?').get(code);
   if (existing) {
     return res.status(409).json({ error: 'This course code already exists.' });
   }
 
-  const info = db.prepare('INSERT INTO courses (code, title, level) VALUES (?, ?, ?)')
-    .run(code, title, level || null);
-  res.status(201).json({ id: info.lastInsertRowid, code, title, level: level || null });
+  const info = db.prepare('INSERT INTO courses (code, title, level, department) VALUES (?, ?, ?, ?)')
+    .run(code, title, level || null, department || null);
+  res.status(201).json({ id: info.lastInsertRowid, code, title, level: level || null, department: department || null });
 });
 
 // Follow a course (idempotent). Following twice does nothing, no error.
